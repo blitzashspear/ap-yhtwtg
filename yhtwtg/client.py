@@ -1,6 +1,5 @@
 # APWorld ideas im not doing because im tired boss
 # YOLO Trap, next death warps you to the starting room.
-# Switch from pymem to PyMemoryEditor for linux support.
 # Make percentage counter in the bottom right more accurate.
 # New goal condition - Percentage Hunt. percentage bundles have been scattered across the world. Find them all. Bundles can range from 2% all the way to 10%.
 # Play the power up noise when finding a progression item.
