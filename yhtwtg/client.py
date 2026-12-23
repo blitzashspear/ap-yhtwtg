@@ -1,6 +1,5 @@
 # APWorld ideas im not doing because im tired boss
 # YOLO Trap, next death warps you to the starting room.
-# Switch from pymem to PyMemoryEditor for linux support.
 # Make percentage counter in the bottom right more accurate.
 # New goal condition - Percentage Hunt. percentage bundles have been scattered across the world. Find them all. Bundles can range from 2% all the way to 10%.
 # Play the power up noise when finding a progression item.
@@ -28,7 +27,11 @@ else:
     except ModuleNotFoundError:
         from CommonClient import CommonContext as SuperContext
 
-from pymem import Pymem
+import sys
+if sys.platform == "win32":
+    from pymem import Pymem as GameMemory
+else:
+    from .pymem_compat import PyMemCompat as GameMemory
 from NetUtils import ClientStatus
 from .data.item_ids import ID_TO_ITEM
 from .data.location_ids import LOCATION_IDS
@@ -65,7 +68,7 @@ class WinTheGameContext(SuperContext):
     death_link_amnesty = 25
     death_link_behavior = "checkpoint"
     last_death_link: int = None
-    WinTheGame: Pymem = None
+    WinTheGame: GameMemory = None
     unlocked_letters: list[str] = []
     before_secret_room_data = ((None,None),(None,None)) # ((room_x, room_y), (player_x, player_y))
     split_spider_gloves = False
@@ -100,6 +103,7 @@ class WinTheGameContext(SuperContext):
     reset_timer = 25
     display_password_letters = True
     connected = False
+    shown_attach_error: bool = False
 
     finished_game = False
     informed_server = False
@@ -109,7 +113,7 @@ class WinTheGameContext(SuperContext):
 
     def initialize_game(self):
         try:
-            self.WinTheGame = Pymem("TheGame.exe")
+            self.WinTheGame = GameMemory("TheGame.exe")
             # 32 bit program, all pointers are 4 bytes.
             pointer = self.WinTheGame.base_address
             for offset in PLAYER_DATA_CHAIN:
@@ -151,9 +155,13 @@ class WinTheGameContext(SuperContext):
 
             self.room_name_address = self.WinTheGame.base_address + ROOM_NAME_OFFSET
             self.shown_campaign_message = False
+            self.shown_attach_error = False
             logger.info("Connected to You Have to Win the Game")
-        except:
+        except Exception as e:
             self.WinTheGame = None
+            if not self.shown_attach_error:
+                self.shown_attach_error = True
+                logger.warning(f"Could not attach to TheGame.exe (is the game running?): {e!r}")
 
     async def server_auth(self, password_requested=False):
         if password_requested and not self.password:
