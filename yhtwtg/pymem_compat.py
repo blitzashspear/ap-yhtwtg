@@ -2,6 +2,7 @@
 # the game still shows up as TheGame.exe, and PyMemoryEditor can read/write its
 # memory just fine. PyMemoryEditor ships with Archipelago, so this module maps a
 # subset of pymem's API onto it for non-Windows platforms.
+
 class PyMemCompat:
     process_name: str
     base_address: int

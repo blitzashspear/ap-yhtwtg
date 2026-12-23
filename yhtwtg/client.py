@@ -32,6 +32,7 @@ if sys.platform == "win32":
     from pymem import Pymem as GameMemory
 else:
     from .pymem_compat import PyMemCompat as GameMemory
+
 from NetUtils import ClientStatus
 from .data.item_ids import ID_TO_ITEM
 from .data.location_ids import LOCATION_IDS
@@ -114,7 +115,6 @@ class WinTheGameContext(SuperContext):
     def initialize_game(self):
         try:
             self.WinTheGame = GameMemory("TheGame.exe")
-            # 32 bit program, all pointers are 4 bytes.
             pointer = self.WinTheGame.base_address
             for offset in PLAYER_DATA_CHAIN:
                 pointer = self.WinTheGame.read_int(pointer + offset)
